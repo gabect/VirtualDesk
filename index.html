@@ -969,6 +969,10 @@
       <span class="icon">📷</span>
       <span>Foto</span>
     </button>
+    <button class="dock-btn" id="daily-open" aria-haspopup="dialog" aria-controls="daily-panel" title="Resúmenes diarios">
+      <span class="icon" aria-hidden="true">📅</span>
+      <span>Resúmenes</span>
+    </button>
     <div class="dock-divider"></div>
     <button class="dock-btn" id="btn-customize" title="Personalizar fondo y texturas">
       <span class="icon">🎨</span>
@@ -1886,5 +1890,67 @@
       renderAll();
     })();
   </script>
+<dialog id="daily-panel" lang="es" aria-labelledby="daily-title">
+  <form method="dialog"><button style="float:right">Cerrar</button></form>
+  <h2 id="daily-title">Resúmenes diarios</h2>
+  <p>Estas notas se guardan solo en este navegador. Quien use este perfil podrá leerlas.</p>
+  <label>Fecha <input type="date" id="daily-date" required></label>
+  <label>Decisiones<textarea id="daily-decisions" rows="3"></textarea></label>
+  <label>Preguntas abiertas<textarea id="daily-questions" rows="3"></textarea></label>
+  <label>Próximas acciones<textarea id="daily-actions" rows="3"></textarea></label>
+  <output id="daily-status" role="status"></output>
+</dialog>
+<style>
+#daily-panel{margin:auto;width:min(92vw,480px);max-height:88dvh;overflow:auto;touch-action:pan-y;padding:22px;border:0;border-radius:18px;color:#18324a;font:15px/1.5 var(--font-ui)}
+#daily-panel::backdrop{background:#10213888}
+#daily-panel label,#daily-panel p{display:block;margin:12px 0}
+#daily-panel textarea,#daily-panel input,#daily-panel button{font:inherit;border:1px solid #aac1cc;border-radius:8px;padding:6px;user-select:text;touch-action:auto}
+#daily-panel textarea{display:block;width:100%;resize:vertical}
+#daily-panel button{cursor:pointer;background:#173e53;color:white;padding:6px 12px}
+</style>
+<script>
+(() => {
+  const panel = document.getElementById('daily-panel');
+  const date = panel.querySelector('input');
+  const fields = Array.from(panel.querySelectorAll('textarea'));
+  const status = panel.querySelector('output');
+  let key;
+  function readDay() {
+    if (!date.value) {
+      fields.forEach(f => f.disabled = true);
+      status.textContent = 'Selecciona una fecha.';
+      return;
+    }
+    key = 'virtualdesk:daily:v1:' + date.value;
+    try {
+      const record = JSON.parse(localStorage.getItem(key) || '{}');
+      fields.forEach(f => { f.value = record[f.id] || ''; f.disabled = false; });
+      status.textContent = '';
+    } catch {
+      fields.forEach(f => { f.value = ''; f.disabled = true; });
+      status.textContent = 'No se pudo leer el resumen en este navegador.';
+    }
+  }
+  date.addEventListener('input', readDay);
+  fields.forEach(field => field.addEventListener('input', () => {
+    try {
+      localStorage.setItem(key, JSON.stringify(Object.fromEntries(fields.map(f => [f.id, f.value]))));
+      status.textContent = 'Guardado en este navegador';
+      date.disabled = false;
+    } catch {
+      date.disabled = true;
+      status.textContent = 'No se guardó. Copia el texto antes de cerrar.';
+    }
+  }));
+  document.getElementById('daily-open').addEventListener('click', () => {
+    if (!date.disabled) {
+      const now = new Date();
+      date.value = new Date(now.getTime() - now.getTimezoneOffset()*60000).toISOString().slice(0,10);
+      readDay();
+    }
+    panel.showModal();
+  });
+})();
+</script>
 </body>
 </html>
