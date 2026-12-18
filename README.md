@@ -1,41 +1,28 @@
-# VirtualDesk
+# VirtualDesk (Mi Escritorio Virtual)
 
-VirtualDesk es una aplicación frontend de escritorio virtual construida con HTML, CSS y JavaScript vanilla. Incluye un fondo configurable, dock lateral, objetos arrastrables persistentes, notas adhesivas, libretas, listas de tareas, reloj retro y calendario mensual.
+Aplicación web autocontenida de escritorio virtual en un único archivo [index.html](index.html), construida con HTML, CSS y JavaScript vanilla.
 
-## Requisitos
+## Características
 
-- Node.js 18 o superior.
-- npm.
+- **Post-its**: notas adhesivas con colores intercambiables, rotación y arrastre libre.
+- **Notas / Libretas**: redimensionables, con título editable, papel rayado opcional y paleta de colores.
+- **Accesos directos (Shortcuts)**: tarjetas arrastrables con favicon automático y enlace en nueva pestaña.
+- **Fotos Polaroid**: permite subir imágenes locales o pegar una URL con pie de foto editable.
+- **Personalización del escritorio**: texturas predefinidas (madera, corcho, cuadrícula, verde clásico, pizarra oscura, degradado suave) y selector de color sólido personalizado.
+- **Persistencia local**: todo el estado del escritorio se guarda automáticamente en `localStorage` (`mi_escritorio_virtual_v1`).
 
-## Instalación
+## Ejecutar en local
 
-```bash
-npm install
-```
-
-## Ejecutar en desarrollo
+Puedes abrir `index.html` directamente en tu navegador o iniciar un servidor local:
 
 ```bash
 npm run dev
 ```
 
-Abre http://localhost:5173/ para usar la aplicación.
+Luego abre `http://localhost:5173/`.
 
-## Crear build de producción
+## Verificación
 
 ```bash
 npm run build
 ```
-
-
-## Persistencia en la nube (Firebase)
-
-La aplicación guarda el estado del escritorio **solo en la nube** usando Firebase + Firestore (sin guardado local en `localStorage`).
-
-- Al iniciar sesión con Google, se restaura el estado del usuario desde Firestore si ya existe.
-- Si es la primera vez del usuario, se crea el documento con el estado inicial.
-- Se guardan fondo, texto, posición de widgets/objetos y todas las acciones persistidas del escritorio dentro de `state`.
-
-Colección usada en Firestore:
-
-- `users/{uid}/desk/state`
