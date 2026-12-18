@@ -933,6 +933,24 @@
         grid-template-columns: repeat(2, 1fr);
       }
     }
+  #vd-book{position:fixed;z-index:9400;right:12px;top:58px;bottom:112px;width:min(560px,calc(100vw - 24px));background:#fffcf3;color:#213448;border-radius:14px;box-shadow:var(--shadow-drag);font:14px/1.45 var(--font-ui);overflow:auto;touch-action:pan-y}
+#vd-book.wide{inset:8px;width:auto;z-index:9600}
+#vd-book:not([hidden]),#vd-reader:not([hidden]){display:flex;flex-direction:column}
+#vd-book header,#vd-reader>div{display:flex;align-items:center;padding:8px 12px;gap:6px;flex-wrap:wrap}
+#vd-book header{background:#17394a;color:white}
+#vd-title{margin-right:auto;font-size:16px}
+#vd-book button,#vd-url{font:inherit;color:#17394a;background:white;padding:6px 9px;border:1px solid #cdd8d8;border-radius:8px;cursor:pointer}
+#vd-book button:hover{background:#dcefee}
+#vd-book a{color:#075c78;text-decoration:underline}
+#vd-setup{padding:20px}
+#vd-setup p{margin:0 0 16px}
+#vd-url{width:100%;display:block;cursor:text;user-select:text;margin:6px 0 12px}
+#vd-setup button{background:#146659;color:white;margin-bottom:16px}
+#vd-reader{flex:1;min-height:280px}
+#vd-reader iframe{flex:1;border:none;width:100%;background:white;touch-action:auto}
+#vd-reader footer,#vd-msg{font-size:12px;padding:6px 14px}
+#vd-msg:empty{display:none}
+@media(max-width:600px){#vd-book{top:8px;bottom:8px;z-index:9600}#vd-book button{font-size:13px}}
   </style>
 </head>
 <body>
@@ -969,10 +987,10 @@
       <span class="icon">📷</span>
       <span>Foto</span>
     </button>
-    <a class="dock-btn" style="text-decoration:none" href="https://drive.google.com/drive/search?q=title%3A%22VirtualDesk%20%E2%80%94%20Res%C3%BAmenes%20diarios%22" target="_blank" rel="noopener noreferrer" title="Buscar los resúmenes diarios en tu Google Drive">
-      <span class="icon" aria-hidden="true">📅</span>
+    <button class="dock-btn" id="vd-open" aria-controls="vd-book" aria-expanded="false" title="Mi resumen diario">
+      <span class="icon" aria-hidden="true">📋</span>
       <span>Resúmenes</span>
-    </a>
+    </button>
     <div class="dock-divider"></div>
     <button class="dock-btn" id="btn-customize" title="Personalizar fondo y texturas">
       <span class="icon">🎨</span>
@@ -1890,5 +1908,98 @@
       renderAll();
     })();
   </script>
+<aside id="vd-book" hidden aria-labelledby="vd-title">
+  <header><strong id="vd-title">📋 Mi resumen diario</strong>
+    <button id="vd-wide" aria-label="Ampliar libreta" title="Ampliar o reducir">⤢</button>
+    <button id="vd-hide" aria-label="Cerrar libreta" title="Cerrar">✕</button>
+  </header>
+  <form id="vd-setup">
+    <p>Consulta las entradas de la mañana, del mediodía y de días anteriores en un solo documento.</p>
+    <label for="vd-url">Enlace privado de Google Docs</label>
+    <input type="url" id="vd-url" required autocomplete="off" placeholder="https://docs.google.com/document/d/…">
+    <button>Ver en el escritorio</button>
+    <p>Conserva el acceso restringido. No hace falta publicar ni compartir el documento.</p>
+    <a id="vd-search" href="https://drive.google.com/drive/search?q=title%3A%22VirtualDesk%20%E2%80%94%20Res%C3%BAmenes%20diarios%22" rel="noopener noreferrer" target="_blank">Buscar mis resúmenes en Drive ↗</a>
+  </form>
+  <section id="vd-reader" hidden>
+    <div><button id="vd-refresh">Actualizar</button>
+      <button id="vd-save">Recordar aquí</button>
+      <button id="vd-forget">Desvincular</button></div>
+    <iframe title="Entradas de mi resumen diario" referrerpolicy="no-referrer"></iframe>
+    <footer>Si no aparece el resumen, <a id="vd-login" target="_blank" rel="noopener noreferrer">inicia sesión en Google ↗</a> y pulsa Actualizar. Algunos navegadores bloquean la vista integrada.</footer>
+  </section>
+  <small id="vd-msg" role="status"></small>
+</aside>
+<script>
+(() => {
+  const get = name => document.getElementById('vd-' + name);
+  const book = get('book'), setup = get('setup'), reader = get('reader');
+  const frame = reader.querySelector('iframe'), input = get('url');
+  const key = 'VirtualDesk.dailyDoc.v1';
+  const valid = id => typeof id === 'string' && /^[A-Za-z0-9_-]{20,160}$/.test(id);
+  let current = '', saved = '';
+  try { saved = localStorage.getItem(key) || ''; } catch {}
+  function show(open) {
+    book.hidden = !open;
+    get('open').setAttribute('aria-expanded', String(open));
+    if (!open) {
+      frame.removeAttribute('src');
+      get('open').focus();
+      return;
+    }
+    reader.hidden = !current;
+    setup.hidden = !!current;
+    if (!current) { input.focus(); return; }
+    const base = 'https://docs.google.com/document/d/' + current;
+    get('login').href = base + '/edit';
+    frame.src = base + '/preview';
+    get('save').hidden = saved === current;
+    get('msg').textContent = saved === current ? 'Vinculado en este navegador.' : 'Recordar aquí guarda solo el identificador en este perfil. Úsalo en equipos personales.';
+  }
+  get('open').onclick = () => show(book.hidden);
+  get('hide').onclick = () => show(false);
+  get('wide').onclick = () => {
+    const wide = book.classList.toggle('wide');
+    get('wide').setAttribute('aria-label', wide ? 'Reducir libreta' : 'Ampliar libreta');
+  };
+  get('refresh').onclick = () => show(true);
+  get('save').onclick = () => {
+    try {
+      localStorage.setItem(key, current);
+      saved = current;
+      get('save').hidden = true;
+      get('msg').textContent = 'La libreta se abrirá al volver en este navegador.';
+    } catch { get('msg').textContent = 'No se pudo guardar la preferencia.'; }
+  };
+  get('forget').onclick = () => {
+    try { localStorage.removeItem(key); saved = ''; }
+    catch { get('msg').textContent = 'No se pudo quitar el vínculo local.'; return; }
+    current = '';
+    frame.removeAttribute('src');
+    get('login').removeAttribute('href');
+    get('msg').textContent = 'Vínculo eliminado. El documento sigue en Drive.';
+    show(true);
+  };
+  input.oninput = () => input.setCustomValidity('');
+  setup.onsubmit = event => {
+    event.preventDefault();
+    const match = input.value.trim().match(/^https:\/\/docs\.google\.com\/document\/(?:u\/\d+\/)?d\/([A-Za-z0-9_-]{20,160})(?:[/?#]|$)/);
+    if (!match) {
+      input.setCustomValidity('Pega el enlace de un documento de Google Docs.');
+      input.reportValidity();
+      return;
+    }
+    current = match[1];
+    input.value = '';
+    show(true);
+  };
+  const link = new URLSearchParams(location.hash.slice(1)).get('resumen');
+  if (valid(link)) {
+    current = link;
+    history.replaceState(null, '', location.pathname + location.search);
+  } else if (valid(saved)) current = saved;
+  if (current) show(true);
+})();
+</script>
 </body>
 </html>
