@@ -1,14 +1,1890 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#25344f" />
-    <title>VirtualDesk</title>
-    <link rel="stylesheet" href="./src/styles.css" />
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="./src/main.js"></script>
-  </body>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mi Escritorio Virtual</title>
+  <!-- Google Fonts para una estética física y elegante -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Inter:wght@400;500;600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+
+  <style>
+    /* ==========================================================================
+       1. VARIABLES Y RESET BASE
+       ========================================================================== */
+    :root {
+      --desk-bg-color: #c79a6b;
+      --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-hand: 'Caveat', cursive;
+      --font-note: 'Patrick Hand', cursive;
+
+      --shadow-rest: 0 4px 10px rgba(0, 0, 0, 0.16), 0 1px 3px rgba(0, 0, 0, 0.12);
+      --shadow-drag: 0 24px 48px rgba(0, 0, 0, 0.30), 0 10px 20px rgba(0, 0, 0, 0.18);
+      --glass-bg: rgba(255, 255, 255, 0.82);
+      --glass-border: rgba(255, 255, 255, 0.65);
+      --glass-text: #1e293b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--font-ui);
+      background-color: var(--desk-bg-color);
+      user-select: none;
+    }
+
+    /* ==========================================================================
+       2. SUPERFICIE DEL ESCRITORIO Y TEXTURAS CSS/SVG PURAS
+       ========================================================================== */
+    #desktop {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background-color: var(--desk-bg-color);
+      transition: background-color 0.35s ease;
+    }
+
+    /* Textura: Madera cálida */
+    #desktop.texture-wood {
+      background-color: #b88454;
+      background-image:
+        repeating-linear-gradient(
+          92deg,
+          rgba(255, 255, 255, 0.04) 0px,
+          rgba(255, 255, 255, 0.04) 2px,
+          transparent 2px,
+          transparent 18px
+        ),
+        repeating-linear-gradient(
+          0deg,
+          rgba(70, 38, 15, 0.12) 0px,
+          rgba(70, 38, 15, 0.02) 4px,
+          rgba(255, 230, 200, 0.05) 14px,
+          rgba(70, 38, 15, 0.1) 28px
+        ),
+        linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(0, 0, 0, 0.18) 100%);
+      background-size: 100% 100%, 100% 120px, 100% 100%;
+    }
+
+    /* Textura: Corcho (tablero de anuncios) */
+    #desktop.texture-cork {
+      background-color: #c19263;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.28'/%3E%3C/svg%3E"),
+        radial-gradient(circle at 20% 20%, rgba(255,255,255,0.12), transparent 60%),
+        radial-gradient(circle at 80% 80%, rgba(60,30,10,0.2), transparent 60%);
+    }
+
+    /* Textura: Cuadrícula minimalista (dot grid) */
+    #desktop.texture-grid {
+      background-color: #f1f5f9;
+      background-image:
+        radial-gradient(#cbd5e1 1.4px, transparent 1.4px);
+      background-size: 24px 24px;
+    }
+
+    /* Textura: Verde escritorio clásico */
+    #desktop.texture-green {
+      background-color: #265947;
+      background-image:
+        radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.09), rgba(0, 0, 0, 0.28) 85%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='80' height='80' filter='url(%23f)' opacity='0.08'/%3E%3C/svg%3E");
+    }
+
+    /* Textura: Pizarra oscura mate */
+    #desktop.texture-slate {
+      background-color: #1e293b;
+      background-image:
+        radial-gradient(circle at 30% 20%, rgba(148, 163, 184, 0.14), transparent 60%),
+        radial-gradient(circle at 80% 80%, rgba(0, 0, 0, 0.35), transparent 65%),
+        radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 28px 28px;
+    }
+
+    /* Textura: Degradado suave */
+    #desktop.texture-gradient {
+      background: linear-gradient(135deg, #fde68a 0%, #fbcfe8 48%, #bfdbfe 100%);
+    }
+
+    /* Textura: Color sólido */
+    #desktop.texture-solid {
+      background-image: radial-gradient(circle at 50% 30%, rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0.08));
+    }
+
+    /* Etiqueta discreta del título en la esquina superior izquierda */
+    .desk-brand {
+      position: fixed;
+      top: 16px;
+      left: 18px;
+      z-index: 9000;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+      color: var(--glass-text);
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      pointer-events: none;
+    }
+
+    .desk-brand .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+    }
+
+    /* Indicador de guardado */
+    #save-indicator {
+      position: fixed;
+      top: 16px;
+      right: 18px;
+      z-index: 9000;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      color: #475569;
+      font-size: 0.75rem;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      pointer-events: none;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    #save-indicator.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ==========================================================================
+       3. ELEMENTOS FÍSICOS DEL ESCRITORIO
+       ========================================================================== */
+    .desk-item {
+      position: absolute;
+      transform-origin: center center;
+      transform: rotate(var(--rot, 0deg)) scale(1);
+      box-shadow: var(--shadow-rest);
+      transition: box-shadow 0.18s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+      touch-action: none;
+      cursor: grab;
+      will-change: left, top, transform;
+    }
+
+    .desk-item:hover {
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2), 0 2px 6px rgba(0, 0, 0, 0.12);
+    }
+
+    /* Estado activo al agarrar y arrastrar */
+    .desk-item.dragging {
+      cursor: grabbing;
+      box-shadow: var(--shadow-drag);
+      transform: rotate(calc(var(--rot, 0deg) + var(--tilt, 2.5deg))) scale(1.03);
+      transition: box-shadow 0.12s ease, transform 0.08s ease;
+    }
+
+    /* Controles discretos flotantes en cada elemento */
+    .item-controls {
+      position: absolute;
+      top: -15px;
+      right: 6px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 5px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      opacity: 0;
+      transform: translateY(4px) scale(0.95);
+      pointer-events: none;
+      transition: opacity 0.16s ease, transform 0.16s ease;
+      z-index: 50;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    .desk-item:hover .item-controls,
+    .desk-item:focus-within .item-controls,
+    .desk-item.show-controls .item-controls {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .ctrl-btn {
+      width: 24px;
+      height: 24px;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      color: #f8fafc;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .ctrl-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: scale(1.1);
+    }
+
+    .ctrl-btn.danger:hover {
+      background: #ef4444;
+    }
+
+    /* Selector de color rápido dentro de controles */
+    .color-popover {
+      position: absolute;
+      top: 32px;
+      right: 0;
+      display: none;
+      gap: 5px;
+      padding: 6px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.92);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+      z-index: 30;
+    }
+
+    .color-popover.open {
+      display: flex;
+    }
+
+    .color-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .color-dot:hover {
+      transform: scale(1.2);
+    }
+
+    /* Chincheta / Cinta adhesiva decorativa */
+    .tape {
+      position: absolute;
+      top: -11px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-1.5deg);
+      width: 68px;
+      height: 22px;
+      background: rgba(255, 255, 240, 0.58);
+      border-left: 1px dashed rgba(255, 255, 255, 0.5);
+      border-right: 1px dashed rgba(255, 255, 255, 0.5);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .pushpin {
+      position: absolute;
+      top: -9px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #ff8a8a, #dc2626 65%, #7f1d1d 100%);
+      box-shadow: 0 3px 5px rgba(0, 0, 0, 0.38);
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    /* ==========================================================================
+       4. TIPOS DE OBJETOS
+       ========================================================================== */
+
+    /* --- 4.1 POST-IT --- */
+    .item-postit {
+      width: 210px;
+      min-height: 205px;
+      padding: 20px 16px 16px;
+      border-radius: 2px 2px 18px 2px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .item-postit::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 26px;
+      height: 26px;
+      background: linear-gradient(135deg, transparent 50%, rgba(0, 0, 0, 0.12) 50%);
+      border-bottom-right-radius: 14px;
+      pointer-events: none;
+    }
+
+    .postit-text {
+      width: 100%;
+      flex: 1;
+      border: none;
+      background: transparent;
+      resize: none;
+      outline: none;
+      font-family: var(--font-hand);
+      font-size: 1.45rem;
+      line-height: 1.25;
+      color: #1f2937;
+      cursor: text;
+      user-select: text;
+    }
+
+    /* --- 4.2 NOTA / LIBRETA --- */
+    .item-note {
+      width: 290px;
+      min-width: 220px;
+      min-height: 220px;
+      border-radius: 10px;
+      overflow: visible;
+      display: flex;
+      flex-direction: column;
+      background: #fffdf7;
+      resize: both;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+    }
+
+    .note-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-top-left-radius: 9px;
+      border-top-right-radius: 9px;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+      background: rgba(0, 0, 0, 0.03);
+      cursor: grab;
+    }
+
+    .desk-item.dragging .note-header {
+      cursor: grabbing;
+    }
+
+    .note-title {
+      flex: 1;
+      border: none;
+      background: transparent;
+      outline: none;
+      font-family: var(--font-ui);
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #1e293b;
+      user-select: text;
+      cursor: text;
+    }
+
+    .note-body-wrap {
+      flex: 1;
+      display: flex;
+      padding: 8px 14px 14px;
+      border-bottom-left-radius: 9px;
+      border-bottom-right-radius: 9px;
+    }
+
+    .note-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+      background: rgba(0, 0, 0, 0.03);
+      cursor: grab;
+    }
+
+    .desk-item.dragging .note-header {
+      cursor: grabbing;
+    }
+
+    .note-title {
+      flex: 1;
+      border: none;
+      background: transparent;
+      outline: none;
+      font-family: var(--font-ui);
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #1e293b;
+      user-select: text;
+      cursor: text;
+    }
+
+    .note-body-wrap {
+      flex: 1;
+      display: flex;
+      padding: 8px 14px 14px;
+    }
+
+    .note-body-wrap.lined {
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 27px,
+        rgba(59, 130, 246, 0.22) 27px,
+        rgba(59, 130, 246, 0.22) 28px
+      );
+      background-position: 0 8px;
+    }
+
+    .note-body {
+      width: 100%;
+      flex: 1;
+      border: none;
+      background: transparent;
+      resize: none;
+      outline: none;
+      font-family: var(--font-note);
+      font-size: 1.15rem;
+      line-height: 28px;
+      color: #334155;
+      user-select: text;
+      cursor: text;
+    }
+
+    /* --- 4.3 ACCESO DIRECTO (SHORTCUT) --- */
+    .item-shortcut {
+      min-width: 185px;
+      max-width: 240px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: #ffffff;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .shortcut-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+      font-size: 1.25rem;
+      border: 1px solid rgba(0, 0, 0, 0.06);
+    }
+
+    .shortcut-icon img {
+      width: 26px;
+      height: 26px;
+      object-fit: contain;
+    }
+
+    .shortcut-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .shortcut-name {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #0f172a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .shortcut-domain {
+      font-size: 0.72rem;
+      color: #64748b;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .shortcut-open-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      border: none;
+      background: #eff6ff;
+      color: #2563eb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      text-decoration: none;
+      font-size: 0.95rem;
+      font-weight: 700;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+
+    .shortcut-open-btn:hover {
+      background: #2563eb;
+      color: #ffffff;
+      transform: scale(1.06);
+    }
+
+    /* --- 4.4 FOTO POLAROID --- */
+    .item-photo {
+      width: 225px;
+      padding: 12px 12px 16px;
+      border-radius: 4px;
+      background: #fefefe;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .photo-frame {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: #e2e8f0;
+      overflow: hidden;
+      border-radius: 2px;
+      border: 1px solid rgba(0, 0, 0, 0.06);
+    }
+
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+
+    .photo-caption {
+      width: 100%;
+      margin-top: 10px;
+      border: none;
+      background: transparent;
+      outline: none;
+      text-align: center;
+      font-family: var(--font-hand);
+      font-size: 1.35rem;
+      color: #334155;
+      user-select: text;
+      cursor: text;
+    }
+
+    /* ==========================================================================
+       5. BARRA DE HERRAMIENTAS FLOTANTE (DOCK)
+       ========================================================================== */
+    .dock {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9500;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 20px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.2), 0 2px 8px rgba(0, 0, 0, 0.1);
+      max-width: calc(100vw - 24px);
+      overflow-x: auto;
+    }
+
+    .dock-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 8px 12px;
+      min-width: 68px;
+      border: none;
+      border-radius: 13px;
+      background: transparent;
+      color: #1e293b;
+      font-family: var(--font-ui);
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .dock-btn .icon {
+      font-size: 1.35rem;
+      line-height: 1;
+    }
+
+    .dock-btn:hover {
+      background: rgba(15, 23, 42, 0.08);
+      transform: translateY(-3px);
+    }
+
+    .dock-btn:active {
+      transform: translateY(0) scale(0.96);
+    }
+
+    .dock-divider {
+      width: 1px;
+      height: 32px;
+      background: rgba(15, 23, 42, 0.14);
+      margin: 0 4px;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       6. MODALES (CONFIGURACIÓN, SHORTCUT, FOTO, CONFIRMACIÓN)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+      animation: modalIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.94) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .modal-header h2 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border: none;
+      border-radius: 50%;
+      background: #f1f5f9;
+      color: #475569;
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close:hover {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #475569;
+      margin-bottom: 6px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 10px;
+      font-family: var(--font-ui);
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .form-input:focus {
+      border-color: #2563eb;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 11px 16px;
+      border: none;
+      border-radius: 11px;
+      background: #2563eb;
+      color: #ffffff;
+      font-family: var(--font-ui);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background: #1d4ed8;
+    }
+
+    .btn-secondary {
+      padding: 9px 14px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 10px;
+      background: #f8fafc;
+      color: #334155;
+      font-family: var(--font-ui);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background: #e2e8f0;
+    }
+
+    .btn-danger-outline {
+      padding: 9px 14px;
+      border: 1.5px solid #fecaca;
+      border-radius: 10px;
+      background: #fef2f2;
+      color: #dc2626;
+      font-family: var(--font-ui);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-danger-outline:hover {
+      background: #fee2e2;
+    }
+
+    /* Cuadrícula de texturas */
+    .texture-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .texture-option {
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.12s ease;
+      background: #fff;
+    }
+
+    .texture-option:hover {
+      transform: translateY(-2px);
+    }
+
+    .texture-option.active {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+    }
+
+    .texture-preview {
+      height: 50px;
+      width: 100%;
+    }
+
+    .texture-label {
+      padding: 6px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #334155;
+      text-align: center;
+    }
+
+    .palette-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .bg-swatch {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid rgba(0, 0, 0, 0.12);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .bg-swatch:hover {
+      transform: scale(1.15);
+    }
+
+    .color-picker-input {
+      width: 34px;
+      height: 34px;
+      border: none;
+      border-radius: 50%;
+      padding: 0;
+      cursor: pointer;
+      background: transparent;
+    }
+
+    .divider-line {
+      height: 1px;
+      background: #e2e8f0;
+      margin: 16px 0;
+    }
+
+    .modal-actions-row {
+      display: flex;
+      gap: 8px;
+      justify-content: space-between;
+    }
+
+    /* Pestañas en modal de foto */
+    .tab-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 10px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      border: none;
+      border-radius: 7px;
+      padding: 7px 10px;
+      font-family: var(--font-ui);
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: transparent;
+      color: #475569;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Responsive móvil */
+    @media (max-width: 600px) {
+      .dock {
+        bottom: 12px;
+        padding: 6px 8px;
+        gap: 2px;
+      }
+      .dock-btn {
+        min-width: 56px;
+        padding: 6px 8px;
+        font-size: 0.66rem;
+      }
+      .desk-brand {
+        font-size: 0.78rem;
+        padding: 6px 12px;
+      }
+      .texture-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Superficie interactiva del escritorio -->
+  <main id="desktop" class="texture-wood" aria-label="Mi Escritorio Virtual">
+    <!-- Los elementos se renderizan aquí dinámicamente -->
+  </main>
+
+  <!-- Etiqueta de marca -->
+  <div class="desk-brand">
+    <span class="status-dot"></span>
+    Mi Escritorio Virtual
+  </div>
+
+  <!-- Indicador sutil de guardado automático -->
+  <div id="save-indicator">Guardado</div>
+
+  <!-- Barra de herramientas flotante tipo dock -->
+  <nav class="dock" aria-label="Herramientas del escritorio">
+    <button class="dock-btn" id="btn-add-postit" title="Agregar Post-it">
+      <span class="icon">🟨</span>
+      <span>Post-it</span>
+    </button>
+    <button class="dock-btn" id="btn-add-note" title="Agregar Nota o Libreta">
+      <span class="icon">📝</span>
+      <span>Nota</span>
+    </button>
+    <button class="dock-btn" id="btn-add-shortcut" title="Agregar Acceso directo">
+      <span class="icon">🔗</span>
+      <span>Shortcut</span>
+    </button>
+    <button class="dock-btn" id="btn-add-photo" title="Agregar Foto Polaroid">
+      <span class="icon">📷</span>
+      <span>Foto</span>
+    </button>
+    <div class="dock-divider"></div>
+    <button class="dock-btn" id="btn-customize" title="Personalizar fondo y texturas">
+      <span class="icon">🎨</span>
+      <span>Fondo</span>
+    </button>
+  </nav>
+
+  <!-- Modal: Nuevo Acceso Directo -->
+  <div class="modal-backdrop" id="modal-shortcut">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Nuevo acceso directo</h2>
+        <button class="modal-close" data-close="modal-shortcut">✕</button>
+      </div>
+      <form id="form-shortcut">
+        <div class="form-group">
+          <label for="sc-name">Nombre</label>
+          <input class="form-input" id="sc-name" type="text" placeholder="Ej: YouTube, Wikipedia..." required />
+        </div>
+        <div class="form-group">
+          <label for="sc-url">URL del sitio web</label>
+          <input class="form-input" id="sc-url" type="text" placeholder="https://www.ejemplo.com" required />
+        </div>
+        <button type="submit" class="btn-primary">Colocar en el escritorio</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Nueva Foto Polaroid -->
+  <div class="modal-backdrop" id="modal-photo">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Agregar foto Polaroid</h2>
+        <button class="modal-close" data-close="modal-photo">✕</button>
+      </div>
+      <div class="tab-row">
+        <button type="button" class="tab-btn active" id="tab-upload">Subir archivo</button>
+        <button type="button" class="tab-btn" id="tab-url">Pegar URL</button>
+      </div>
+      <form id="form-photo">
+        <div class="form-group" id="group-photo-file">
+          <label for="ph-file">Selecciona una imagen de tu dispositivo</label>
+          <input class="form-input" id="ph-file" type="file" accept="image/*" />
+        </div>
+        <div class="form-group" id="group-photo-url" style="display: none;">
+          <label for="ph-url">URL de la imagen</label>
+          <input class="form-input" id="ph-url" type="text" placeholder="https://..." />
+        </div>
+        <div class="form-group">
+          <label for="ph-caption">Pie de foto (opcional)</label>
+          <input class="form-input" id="ph-caption" type="text" placeholder="Un buen recuerdo..." />
+        </div>
+        <button type="submit" class="btn-primary">Fijar foto en el escritorio</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Personalización del Escritorio -->
+  <div class="modal-backdrop" id="modal-customize">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Personalizar escritorio</h2>
+        <button class="modal-close" data-close="modal-customize">✕</button>
+      </div>
+
+      <div class="form-group">
+        <label>Texturas y fondos predefinidos</label>
+        <div class="texture-grid" id="texture-grid">
+          <div class="texture-option" data-texture="wood">
+            <div class="texture-preview" style="background: linear-gradient(135deg, #c99663, #8f5e34);"></div>
+            <div class="texture-label">Madera cálida</div>
+          </div>
+          <div class="texture-option" data-texture="cork">
+            <div class="texture-preview" style="background: radial-gradient(circle, #d4a678, #a8794c);"></div>
+            <div class="texture-label">Corcho</div>
+          </div>
+          <div class="texture-option" data-texture="grid">
+            <div class="texture-preview" style="background: #f1f5f9; background-image: radial-gradient(#94a3b8 1.2px, transparent 1.2px); background-size: 10px 10px;"></div>
+            <div class="texture-label">Cuadrícula</div>
+          </div>
+          <div class="texture-option" data-texture="green">
+            <div class="texture-preview" style="background: radial-gradient(circle, #306f59, #1b4335);"></div>
+            <div class="texture-label">Verde clásico</div>
+          </div>
+          <div class="texture-option" data-texture="slate">
+            <div class="texture-preview" style="background: linear-gradient(135deg, #334155, #0f172a);"></div>
+            <div class="texture-label">Pizarra oscura</div>
+          </div>
+          <div class="texture-option" data-texture="gradient">
+            <div class="texture-preview" style="background: linear-gradient(135deg, #fde68a, #fbcfe8, #bfdbfe);"></div>
+            <div class="texture-label">Degradado suave</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Color sólido rápido</label>
+        <div class="palette-row">
+          <button type="button" class="bg-swatch" data-color="#e2e8f0" style="background:#e2e8f0" title="Gris claro"></button>
+          <button type="button" class="bg-swatch" data-color="#fef3c7" style="background:#fef3c7" title="Crema"></button>
+          <button type="button" class="bg-swatch" data-color="#dbeafe" style="background:#dbeafe" title="Azul suave"></button>
+          <button type="button" class="bg-swatch" data-color="#dcfce7" style="background:#dcfce7" title="Menta suave"></button>
+          <button type="button" class="bg-swatch" data-color="#fce7f3" style="background:#fce7f3" title="Rosa suave"></button>
+          <button type="button" class="bg-swatch" data-color="#334155" style="background:#334155" title="Gris pizarra"></button>
+          <input type="color" class="color-picker-input" id="custom-bg-color" value="#b88454" title="Elegir color personalizado" />
+        </div>
+      </div>
+
+      <div class="divider-line"></div>
+
+      <div class="modal-actions-row">
+        <button type="button" class="btn-secondary" id="btn-restore-demo">Restaurar ejemplos</button>
+        <button type="button" class="btn-danger-outline" id="btn-clear-desk">Limpiar escritorio</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de confirmación personalizado (sin usar alert/confirm) -->
+  <div class="modal-backdrop" id="modal-confirm">
+    <div class="modal-card" style="max-width: 360px;">
+      <div class="modal-header">
+        <h2 id="confirm-title">¿Confirmar acción?</h2>
+      </div>
+      <p id="confirm-message" style="font-size: 0.9rem; color: #475569; margin-bottom: 18px; line-height: 1.45;"></p>
+      <div class="modal-actions-row" style="justify-content: flex-end;">
+        <button type="button" class="btn-secondary" id="confirm-cancel">Cancelar</button>
+        <button type="button" class="btn-danger-outline" id="confirm-ok">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ======================================================================
+         1. CONSTANTES Y ESTADO GLOBAL
+         ====================================================================== */
+      const STORAGE_KEY = 'mi_escritorio_virtual_v1';
+
+      const POSTIT_COLORS = [
+        '#fef08a', // Amarillo
+        '#fbcfe8', // Rosa
+        '#bbf7d0', // Verde menta
+        '#bae6fd', // Azul cielo
+        '#ddd6fe'  // Lavanda
+      ];
+
+      const NOTE_COLORS = [
+        '#fffdf7', // Papel crema
+        '#ffffff', // Blanco puro
+        '#f0f9ff', // Azul muy suave
+        '#fefce8', // Amarillo suave
+        '#f5f3ff'  // Lavanda suave
+      ];
+
+      // SVG inline para foto Polaroid de ejemplo (funciona 100% sin internet)
+      const DEMO_PHOTO_SVG =
+        'data:image/svg+xml;utf8,' +
+        encodeURIComponent(
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+            <defs>
+              <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#38bdf8"/>
+                <stop offset="55%" stop-color="#fde68a"/>
+                <stop offset="100%" stop-color="#fb923c"/>
+              </linearGradient>
+            </defs>
+            <rect width="400" height="400" fill="url(#sky)"/>
+            <circle cx="290" cy="145" r="46" fill="#fff7ed" opacity="0.92"/>
+            <path d="M0 290 Q100 205 210 275 T400 260 L400 400 L0 400 Z" fill="#1e3a5f"/>
+            <path d="M0 325 Q130 250 260 315 T400 295 L400 400 L0 400 Z" fill="#0f172a"/>
+          </svg>`
+        );
+
+      let state = {
+        texture: 'wood',
+        bgColor: '#b88454',
+        zCounter: 10,
+        items: []
+      };
+
+      const desktop = document.getElementById('desktop');
+      const saveIndicator = document.getElementById('save-indicator');
+      let saveTimer = null;
+      let confirmCallback = null;
+
+      /* ======================================================================
+         2. UTILIDADES DE GUARDADO Y ESTADO INICIAL
+         ====================================================================== */
+      function uid() {
+        return 'item_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+      }
+
+      function getDefaultItems() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const isMobile = w < 640;
+
+        return [
+          {
+            id: uid(),
+            type: 'postit',
+            x: isMobile ? 22 : Math.round(w * 0.08),
+            y: isMobile ? 84 : Math.round(h * 0.14),
+            rot: -3,
+            z: 1,
+            color: '#fef08a',
+            text: '¡Bienvenido!\n\nAgarra, arrastra y suelta cualquier objeto.\n\nPasa el cursor encima para rotar, cambiar color o eliminar.'
+          },
+          {
+            id: uid(),
+            type: 'note',
+            x: isMobile ? 24 : Math.round(w * 0.34),
+            y: isMobile ? 310 : Math.round(h * 0.16),
+            rot: 1.5,
+            z: 2,
+            color: '#fffdf7',
+            title: 'Mis ideas rápidas',
+            text: '• Organizar pendientes de la semana\n• Probar el fondo de corcho o pizarra\n• Subir una foto favorita estilo Polaroid\n• Todo se guarda automáticamente',
+            lined: true
+          },
+          {
+            id: uid(),
+            type: 'shortcut',
+            x: isMobile ? 24 : Math.round(w * 0.09),
+            y: isMobile ? 560 : Math.round(h * 0.56),
+            rot: -1.5,
+            z: 3,
+            name: 'Wikipedia',
+            url: 'https://es.wikipedia.org'
+          },
+          {
+            id: uid(),
+            type: 'shortcut',
+            x: isMobile ? 24 : Math.round(w * 0.29),
+            y: isMobile ? 640 : Math.round(h * 0.61),
+            rot: 2,
+            z: 4,
+            name: 'Google Maps',
+            url: 'https://maps.google.com'
+          },
+          {
+            id: uid(),
+            type: 'photo',
+            x: isMobile ? 160 : Math.round(w * 0.66),
+            y: isMobile ? 96 : Math.round(h * 0.18),
+            rot: 4,
+            z: 5,
+            src: DEMO_PHOTO_SVG,
+            caption: 'Atardecer de ejemplo'
+          }
+        ];
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.items)) {
+              state = Object.assign(state, parsed);
+              return;
+            }
+          }
+        } catch (err) {
+          console.warn('No se pudo leer localStorage:', err);
+        }
+        state.items = getDefaultItems();
+        state.zCounter = 10;
+        saveState(false);
+      }
+
+      function saveState(showBadge = true) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          if (showBadge) {
+            saveIndicator.classList.add('show');
+            clearTimeout(saveTimer);
+            saveTimer = setTimeout(() => saveIndicator.classList.remove('show'), 1400);
+          }
+        } catch (err) {
+          console.warn('No se pudo guardar en localStorage (posible límite de espacio):', err);
+        }
+      }
+
+      function applyBackground() {
+        desktop.className = '';
+        desktop.classList.add('texture-' + state.texture);
+        if (state.texture === 'solid') {
+          desktop.style.backgroundColor = state.bgColor;
+        } else {
+          desktop.style.backgroundColor = '';
+        }
+
+        document.querySelectorAll('.texture-option').forEach((el) => {
+          el.classList.toggle('active', el.dataset.texture === state.texture);
+        });
+        document.getElementById('custom-bg-color').value = state.bgColor || '#b88454';
+      }
+
+      function safeUrl(raw) {
+        let u = (raw || '').trim();
+        if (!u) return 'https://example.com';
+        if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+        return u;
+      }
+
+      function extractDomain(url) {
+        try {
+          return new URL(safeUrl(url)).hostname.replace(/^www\./, '');
+        } catch {
+          return url;
+        }
+      }
+
+      /* ======================================================================
+         3. RENDERIZADO DE OBJETOS
+         ====================================================================== */
+      function renderAll() {
+        desktop.innerHTML = '';
+        state.items.forEach((item) => {
+          desktop.appendChild(createItemElement(item));
+        });
+      }
+
+      function createItemElement(item) {
+        const el = document.createElement('div');
+        el.className = `desk-item item-${item.type}`;
+        el.dataset.id = item.id;
+        el.style.left = `${item.x}px`;
+        el.style.top = `${item.y}px`;
+        el.style.zIndex = item.z || 1;
+        el.style.setProperty('--rot', `${item.rot || 0}deg`);
+
+        // Controles discretos al pasar el cursor
+        const controls = document.createElement('div');
+        controls.className = 'item-controls';
+
+        // Rotar izquierda
+        const btnRotL = document.createElement('button');
+        btnRotL.className = 'ctrl-btn';
+        btnRotL.type = 'button';
+        btnRotL.title = 'Rotar a la izquierda';
+        btnRotL.textContent = '↺';
+        btnRotL.addEventListener('click', (e) => {
+          e.stopPropagation();
+          item.rot = Math.round(((item.rot || 0) - 3) * 10) / 10;
+          el.style.setProperty('--rot', `${item.rot}deg`);
+          saveState();
+        });
+        controls.appendChild(btnRotL);
+
+        // Rotar derecha
+        const btnRotR = document.createElement('button');
+        btnRotR.className = 'ctrl-btn';
+        btnRotR.type = 'button';
+        btnRotR.title = 'Rotar a la derecha';
+        btnRotR.textContent = '↻';
+        btnRotR.addEventListener('click', (e) => {
+          e.stopPropagation();
+          item.rot = Math.round(((item.rot || 0) + 3) * 10) / 10;
+          el.style.setProperty('--rot', `${item.rot}deg`);
+          saveState();
+        });
+        controls.appendChild(btnRotR);
+
+        // Selector de color (solo para post-it y nota)
+        if (item.type === 'postit' || item.type === 'note') {
+          const btnColor = document.createElement('button');
+          btnColor.className = 'ctrl-btn';
+          btnColor.type = 'button';
+          btnColor.title = 'Cambiar color';
+          btnColor.textContent = '🎨';
+
+          const popover = document.createElement('div');
+          popover.className = 'color-popover';
+          const palette = item.type === 'postit' ? POSTIT_COLORS : NOTE_COLORS;
+
+          palette.forEach((hex) => {
+            const dot = document.createElement('div');
+            dot.className = 'color-dot';
+            dot.style.backgroundColor = hex;
+            dot.addEventListener('click', (e) => {
+              e.stopPropagation();
+              item.color = hex;
+              el.style.backgroundColor = hex;
+              popover.classList.remove('open');
+              saveState();
+            });
+            popover.appendChild(dot);
+          });
+
+          btnColor.addEventListener('click', (e) => {
+            e.stopPropagation();
+            popover.classList.toggle('open');
+          });
+
+          controls.appendChild(btnColor);
+          controls.appendChild(popover);
+        }
+
+        // Eliminar
+        const btnDel = document.createElement('button');
+        btnDel.className = 'ctrl-btn danger';
+        btnDel.type = 'button';
+        btnDel.title = 'Eliminar';
+        btnDel.textContent = '✕';
+        btnDel.addEventListener('click', (e) => {
+          e.stopPropagation();
+          el.style.transform = `rotate(${item.rot || 0}deg) scale(0.85)`;
+          el.style.opacity = '0';
+          setTimeout(() => {
+            state.items = state.items.filter((i) => i.id !== item.id);
+            el.remove();
+            saveState();
+          }, 150);
+        });
+        controls.appendChild(btnDel);
+
+        el.appendChild(controls);
+
+        // Contenido específico según tipo
+        if (item.type === 'postit') {
+          el.style.backgroundColor = item.color || '#fef08a';
+          const tape = document.createElement('div');
+          tape.className = 'tape';
+          el.appendChild(tape);
+
+          const ta = document.createElement('textarea');
+          ta.className = 'postit-text';
+          ta.placeholder = 'Escribe una nota...';
+          ta.value = item.text || '';
+          ta.addEventListener('input', () => {
+            item.text = ta.value;
+            saveState();
+          });
+          el.appendChild(ta);
+
+        } else if (item.type === 'note') {
+          el.style.backgroundColor = item.color || '#fffdf7';
+          if (item.width) el.style.width = item.width + 'px';
+          if (item.height) el.style.height = item.height + 'px';
+
+          const header = document.createElement('div');
+          header.className = 'note-header';
+
+          const title = document.createElement('input');
+          title.className = 'note-title';
+          title.type = 'text';
+          title.placeholder = 'Título de la nota';
+          title.value = item.title || '';
+          title.addEventListener('input', () => {
+            item.title = title.value;
+            saveState();
+          });
+
+          const btnLines = document.createElement('button');
+          btnLines.type = 'button';
+          btnLines.className = 'ctrl-btn';
+          btnLines.style.color = '#64748b';
+          btnLines.title = 'Alternar papel rayado';
+          btnLines.textContent = '≡';
+
+          header.appendChild(title);
+          header.appendChild(btnLines);
+
+          const bodyWrap = document.createElement('div');
+          bodyWrap.className = 'note-body-wrap' + (item.lined !== false ? ' lined' : '');
+
+          const body = document.createElement('textarea');
+          body.className = 'note-body';
+          body.placeholder = 'Escribe aquí tus ideas...';
+          body.value = item.text || '';
+          body.addEventListener('input', () => {
+            item.text = body.value;
+            saveState();
+          });
+
+          btnLines.addEventListener('click', (e) => {
+            e.stopPropagation();
+            item.lined = item.lined === false;
+            bodyWrap.classList.toggle('lined', item.lined);
+            saveState();
+          });
+
+          bodyWrap.appendChild(body);
+          el.appendChild(header);
+          el.appendChild(bodyWrap);
+
+          // Guardar tamaño al redimensionar
+          if (window.ResizeObserver) {
+            const ro = new ResizeObserver(() => {
+              const rect = el.getBoundingClientRect();
+              if (rect.width > 100 && rect.height > 100) {
+                item.width = Math.round(el.offsetWidth);
+                item.height = Math.round(el.offsetHeight);
+                saveState(false);
+              }
+            });
+            ro.observe(el);
+          }
+
+        } else if (item.type === 'shortcut') {
+          const url = safeUrl(item.url);
+          const domain = extractDomain(url);
+
+          const iconWrap = document.createElement('div');
+          iconWrap.className = 'shortcut-icon';
+          const fav = document.createElement('img');
+          fav.src = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=64`;
+          fav.alt = '';
+          fav.onerror = () => {
+            iconWrap.textContent = '🌐';
+          };
+          iconWrap.appendChild(fav);
+
+          const info = document.createElement('div');
+          info.className = 'shortcut-info';
+          const nameEl = document.createElement('div');
+          nameEl.className = 'shortcut-name';
+          nameEl.textContent = item.name || domain;
+          const domEl = document.createElement('div');
+          domEl.className = 'shortcut-domain';
+          domEl.textContent = domain;
+          info.appendChild(nameEl);
+          info.appendChild(domEl);
+
+          const openBtn = document.createElement('a');
+          openBtn.className = 'shortcut-open-btn';
+          openBtn.href = url;
+          openBtn.target = '_blank';
+          openBtn.rel = 'noopener noreferrer';
+          openBtn.title = 'Abrir en nueva pestaña';
+          openBtn.textContent = '↗';
+
+          el.appendChild(iconWrap);
+          el.appendChild(info);
+          el.appendChild(openBtn);
+
+        } else if (item.type === 'photo') {
+          const pin = document.createElement('div');
+          pin.className = 'pushpin';
+          el.appendChild(pin);
+
+          const frame = document.createElement('div');
+          frame.className = 'photo-frame';
+          const img = document.createElement('img');
+          img.src = item.src || DEMO_PHOTO_SVG;
+          img.alt = item.caption || 'Foto Polaroid';
+          img.onerror = () => { img.src = DEMO_PHOTO_SVG; };
+          frame.appendChild(img);
+
+          const caption = document.createElement('input');
+          caption.className = 'photo-caption';
+          caption.type = 'text';
+          caption.placeholder = 'Pie de foto...';
+          caption.value = item.caption || '';
+          caption.addEventListener('input', () => {
+            item.caption = caption.value;
+            saveState();
+          });
+
+          el.appendChild(frame);
+          el.appendChild(caption);
+        }
+
+        attachDragPhysics(el, item);
+        return el;
+      }
+
+      /* ======================================================================
+         4. FÍSICA DE ARRASTRE (MOUSE + TÁCTIL)
+         ====================================================================== */
+      function attachDragPhysics(el, item) {
+        let isDragging = false;
+        let startX = 0;
+        let startY = 0;
+        let origX = 0;
+        let origY = 0;
+        let lastX = 0;
+
+        function onPointerDown(e) {
+          // Permitir escribir en inputs/textareas, usar botones y redimensionar esquina
+          const tag = e.target.tagName.toLowerCase();
+          if (tag === 'textarea' || tag === 'input' || tag === 'a' || tag === 'button' || e.target.classList.contains('color-dot')) {
+            bringToFront(el, item);
+            return;
+          }
+
+          // Evitar iniciar drag si el usuario está en la esquina de resize de una nota
+          if (item.type === 'note') {
+            const rect = el.getBoundingClientRect();
+            if (e.clientX > rect.right - 18 && e.clientY > rect.bottom - 18) {
+              return;
+            }
+          }
+
+          isDragging = true;
+          bringToFront(el, item);
+
+          startX = e.clientX;
+          startY = e.clientY;
+          lastX = e.clientX;
+          origX = item.x;
+          origY = item.y;
+
+          el.classList.add('dragging');
+          el.style.setProperty('--tilt', '2deg');
+
+          if (el.setPointerCapture) {
+            try { el.setPointerCapture(e.pointerId); } catch {}
+          }
+        }
+
+        function onPointerMove(e) {
+          if (!isDragging) return;
+          const dx = e.clientX - startX;
+          const dy = e.clientY - startY;
+          const vx = e.clientX - lastX;
+          lastX = e.clientX;
+
+          // Sutil inclinación física según la velocidad horizontal
+          const tilt = Math.max(-6, Math.min(6, vx * 0.45));
+          el.style.setProperty('--tilt', `${tilt}deg`);
+
+          item.x = Math.max(-40, Math.min(window.innerWidth - 60, origX + dx));
+          item.y = Math.max(0, Math.min(window.innerHeight - 50, origY + dy));
+
+          el.style.left = `${item.x}px`;
+          el.style.top = `${item.y}px`;
+        }
+
+        function onPointerUp(e) {
+          if (!isDragging) return;
+          isDragging = false;
+          el.classList.remove('dragging');
+          el.style.setProperty('--tilt', '0deg');
+          if (el.releasePointerCapture) {
+            try { el.releasePointerCapture(e.pointerId); } catch {}
+          }
+          saveState();
+        }
+
+        el.addEventListener('pointerdown', onPointerDown);
+        el.addEventListener('pointermove', onPointerMove);
+        el.addEventListener('pointerup', onPointerUp);
+        el.addEventListener('pointercancel', onPointerUp);
+      }
+
+      function bringToFront(el, item) {
+        state.zCounter += 1;
+        item.z = state.zCounter;
+        el.style.zIndex = state.zCounter;
+      }
+
+      /* ======================================================================
+         5. CREACIÓN DE NUEVOS OBJETOS Y MODALES
+         ====================================================================== */
+      function spawnPosition() {
+        const offset = (state.items.length % 6) * 24;
+        return {
+          x: Math.max(20, Math.round(window.innerWidth / 2 - 110 + offset - 50)),
+          y: Math.max(70, Math.round(window.innerHeight / 2 - 120 + offset - 40))
+        };
+      }
+
+      function randomRot() {
+        return Math.round((Math.random() * 8 - 4) * 10) / 10;
+      }
+
+      function openModal(id) {
+        document.getElementById(id).classList.add('open');
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).classList.remove('open');
+      }
+
+      function showConfirm(title, message, onOk) {
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-message').textContent = message;
+        confirmCallback = onOk;
+        openModal('modal-confirm');
+      }
+
+      document.getElementById('confirm-cancel').addEventListener('click', () => {
+        confirmCallback = null;
+        closeModal('modal-confirm');
+      });
+
+      document.getElementById('confirm-ok').addEventListener('click', () => {
+        if (typeof confirmCallback === 'function') confirmCallback();
+        confirmCallback = null;
+        closeModal('modal-confirm');
+      });
+
+      // Cerrar modales con botón X o clic fuera
+      document.querySelectorAll('[data-close]').forEach((btn) => {
+        btn.addEventListener('click', () => closeModal(btn.dataset.close));
+      });
+
+      document.querySelectorAll('.modal-backdrop').forEach((backdrop) => {
+        backdrop.addEventListener('click', (e) => {
+          if (e.target === backdrop) backdrop.classList.remove('open');
+        });
+      });
+
+      // Dock: Agregar Post-it
+      document.getElementById('btn-add-postit').addEventListener('click', () => {
+        const pos = spawnPosition();
+        const color = POSTIT_COLORS[Math.floor(Math.random() * POSTIT_COLORS.length)];
+        const item = {
+          id: uid(),
+          type: 'postit',
+          x: pos.x,
+          y: pos.y,
+          rot: randomRot(),
+          z: ++state.zCounter,
+          color,
+          text: ''
+        };
+        state.items.push(item);
+        const el = createItemElement(item);
+        desktop.appendChild(el);
+        el.querySelector('textarea')?.focus();
+        saveState();
+      });
+
+      // Dock: Agregar Nota / Libreta
+      document.getElementById('btn-add-note').addEventListener('click', () => {
+        const pos = spawnPosition();
+        const item = {
+          id: uid(),
+          type: 'note',
+          x: pos.x,
+          y: pos.y,
+          rot: Math.round((Math.random() * 4 - 2) * 10) / 10,
+          z: ++state.zCounter,
+          color: '#fffdf7',
+          title: 'Nueva nota',
+          text: '',
+          lined: true
+        };
+        state.items.push(item);
+        const el = createItemElement(item);
+        desktop.appendChild(el);
+        el.querySelector('input')?.focus();
+        saveState();
+      });
+
+      // Dock: Abrir modal de Shortcut
+      document.getElementById('btn-add-shortcut').addEventListener('click', () => {
+        document.getElementById('form-shortcut').reset();
+        openModal('modal-shortcut');
+        setTimeout(() => document.getElementById('sc-name').focus(), 80);
+      });
+
+      document.getElementById('form-shortcut').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('sc-name').value.trim();
+        const url = safeUrl(document.getElementById('sc-url').value.trim());
+        const pos = spawnPosition();
+        const item = {
+          id: uid(),
+          type: 'shortcut',
+          x: pos.x,
+          y: pos.y,
+          rot: randomRot(),
+          z: ++state.zCounter,
+          name,
+          url
+        };
+        state.items.push(item);
+        desktop.appendChild(createItemElement(item));
+        saveState();
+        closeModal('modal-shortcut');
+      });
+
+      // Dock: Abrir modal de Foto Polaroid
+      let photoMode = 'upload';
+      const tabUpload = document.getElementById('tab-upload');
+      const tabUrl = document.getElementById('tab-url');
+      const groupFile = document.getElementById('group-photo-file');
+      const groupUrl = document.getElementById('group-photo-url');
+
+      tabUpload.addEventListener('click', () => {
+        photoMode = 'upload';
+        tabUpload.classList.add('active');
+        tabUrl.classList.remove('active');
+        groupFile.style.display = 'block';
+        groupUrl.style.display = 'none';
+      });
+
+      tabUrl.addEventListener('click', () => {
+        photoMode = 'url';
+        tabUrl.classList.add('active');
+        tabUpload.classList.remove('active');
+        groupUrl.style.display = 'block';
+        groupFile.style.display = 'none';
+      });
+
+      document.getElementById('btn-add-photo').addEventListener('click', () => {
+        document.getElementById('form-photo').reset();
+        openModal('modal-photo');
+      });
+
+      function addPhotoItem(src, caption) {
+        const pos = spawnPosition();
+        const item = {
+          id: uid(),
+          type: 'photo',
+          x: pos.x,
+          y: pos.y,
+          rot: randomRot(),
+          z: ++state.zCounter,
+          src,
+          caption
+        };
+        state.items.push(item);
+        desktop.appendChild(createItemElement(item));
+        saveState();
+        closeModal('modal-photo');
+      }
+
+      document.getElementById('form-photo').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const caption = document.getElementById('ph-caption').value.trim();
+
+        if (photoMode === 'upload') {
+          const fileInput = document.getElementById('ph-file');
+          const file = fileInput.files && fileInput.files[0];
+          if (!file) {
+            addPhotoItem(DEMO_PHOTO_SVG, caption || 'Foto de ejemplo');
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = () => addPhotoItem(reader.result, caption);
+          reader.readAsDataURL(file);
+        } else {
+          const url = document.getElementById('ph-url').value.trim();
+          addPhotoItem(url || DEMO_PHOTO_SVG, caption);
+        }
+      });
+
+      // Dock: Personalizar fondo y texturas
+      document.getElementById('btn-customize').addEventListener('click', () => {
+        applyBackground();
+        openModal('modal-customize');
+      });
+
+      document.querySelectorAll('.texture-option').forEach((opt) => {
+        opt.addEventListener('click', () => {
+          state.texture = opt.dataset.texture;
+          applyBackground();
+          saveState();
+        });
+      });
+
+      document.querySelectorAll('.bg-swatch').forEach((sw) => {
+        sw.addEventListener('click', () => {
+          state.texture = 'solid';
+          state.bgColor = sw.dataset.color;
+          applyBackground();
+          saveState();
+        });
+      });
+
+      document.getElementById('custom-bg-color').addEventListener('input', (e) => {
+        state.texture = 'solid';
+        state.bgColor = e.target.value;
+        applyBackground();
+        saveState();
+      });
+
+      document.getElementById('btn-restore-demo').addEventListener('click', () => {
+        closeModal('modal-customize');
+        showConfirm(
+          'Restaurar ejemplos',
+          'Esto reemplazará los elementos actuales por los objetos de ejemplo iniciales. ¿Continuar?',
+          () => {
+            state.items = getDefaultItems();
+            state.zCounter = 10;
+            renderAll();
+            saveState();
+          }
+        );
+      });
+
+      document.getElementById('btn-clear-desk').addEventListener('click', () => {
+        closeModal('modal-customize');
+        showConfirm(
+          'Limpiar escritorio',
+          '¿Seguro que deseas eliminar todas las notas, post-its, accesos directos y fotos?',
+          () => {
+            state.items = [];
+            renderAll();
+            saveState();
+          }
+        );
+      });
+
+      // Cerrar popovers de color al hacer clic fuera
+      document.addEventListener('pointerdown', (e) => {
+        if (!e.target.closest('.item-controls')) {
+          document.querySelectorAll('.color-popover.open').forEach((p) => p.classList.remove('open'));
+        }
+      });
+
+      /* ======================================================================
+         6. INICIALIZACIÓN
+         ====================================================================== */
+      loadState();
+      applyBackground();
+      renderAll();
+    })();
+  </script>
+</body>
 </html>

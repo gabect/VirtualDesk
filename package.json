@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "python3 -m http.server 5173",
-    "build": "node --check src/main.js"
+    "build": "node --input-type=module -e \"import fs from 'node:fs'; import vm from 'node:vm'; const html = fs.readFileSync('index.html', 'utf8'); const m = html.match(/<script>([\\s\\S]*?)<\\/script>/); if (!m) throw new Error('No script tag found'); new vm.Script(m[1]); console.log('index.html OK');\""
   },
   "dependencies": {},
   "devDependencies": {}
