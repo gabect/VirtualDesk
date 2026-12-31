@@ -933,28 +933,8 @@
         grid-template-columns: repeat(2, 1fr);
       }
     }
-    /* Libreta visible: cubierta mate, sin datos privados en el sitio público. */
-    #vd-book { position:fixed; right:18px; bottom:110px; z-index:8500; width:min(280px,calc(100vw - 36px)); background:#f6eedc; color:#302b22; border:1px solid #a28e72; border-left:12px solid #46534a; border-radius:3px 10px 10px 3px; box-shadow:0 3px 10px #0003; font:13px/1.45 var(--font-ui); user-select:none; overflow:hidden; }
-    #vd-book .vd-cover { display:flex; justify-content:space-between; align-items:center; padding:11px 14px 8px; background:#e7d9bb; border-bottom:1px solid #b7a587; touch-action:none; cursor:grab; }
-    #vd-book .vd-cover:active { cursor:grabbing; }
-    #vd-book .vd-cover small { font-size:10px; letter-spacing:.12em; font-weight:700; color:#514a3b; }
-    #vd-book .vd-cover button { border:0; background:transparent; font:inherit; font-size:15px; color:#514a3b; cursor:pointer; padding:3px 5px; }
-    #vd-book .vd-sheet { padding:14px 15px 15px; background:repeating-linear-gradient(to bottom,#fffdf5 0,#fffdf5 26px,#e7e0d2 27px,#fffdf5 28px); }
-    #vd-book h2 { font:700 22px/1.1 var(--font-note); margin:0 0 7px; color:#2f3c33; }
-    #vd-book .vd-kicker { font-size:11px; margin-bottom:12px; color:#70654f; }
-    #vd-book ul { list-style:none; padding:0; margin:0 0 14px; }
-    #vd-book li { display:flex; align-items:center; gap:8px; line-height:28px; font-weight:600; }
-    #vd-book li span { color:#526c57; font-size:12px; width:18px; text-align:center; }
-    #vd-book .vd-actions { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
-    #vd-book .vd-read { display:inline-flex; text-decoration:none; align-items:center; justify-content:center; font:600 12px var(--font-ui); padding:9px 10px; border:1px solid #415748; color:white; background:#415748; border-radius:3px; cursor:pointer; }
-    #vd-book .vd-read:hover { background:#2f4436; }
-    #vd-book .vd-status { color:#655e4f; font-size:10.5px; margin-top:9px; }
-    #vd-book #vd-settings { padding:12px 14px; font-size:12px; border-top:1px solid #b7a587; background:#eee4d1; }
-    #vd-book #vd-settings[hidden],#vd-book .vd-sheet[hidden] { display:none; }
-    #vd-book #vd-settings input { display:block; width:100%; padding:7px; margin:6px 0; background:#fffdf5; border:1px solid #b7a587; font-size:12px; user-select:text; }
-    #vd-book #vd-settings button { padding:6px; border:1px solid #a28e72; background:#fffdf5; cursor:pointer; }
-    #vd-book #vd-settings p { margin:7px 0; font-size:11px; }
-    @media(max-width:600px){#vd-book { right:12px; bottom:86px; width:210px; } #vd-book h2 { font-size:19px; } #vd-book .vd-sheet { padding:10px 11px; } #vd-book li { line-height:24px; } }
+    /* Libreta local; sin conexión a Drive ni datos personales en el código. */
+#vd-book{position:fixed;right:18px;bottom:105px;z-index:8500;width:min(390px,calc(100vw - 36px));height:min(480px,calc(100vh - 160px));box-shadow:0 3px 10px #0003;display:flex;flex-direction:column;background:#faf4e5;border-left:10px solid #48564a;overflow:hidden}#vd-cover{padding:10px 14px;background:#dfd1b6;border-bottom:1px solid #b3a084;display:flex;align-items:center;justify-content:space-between;gap:8px}#vd-cover b{letter-spacing:.1em;font-size:11px;color:#3b463d}#vd-cover small{font-size:10px;color:#5b594d}#vd-page{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:16px 16px 20px 20px;touch-action:pan-y;background:linear-gradient(90deg,transparent 0 11px,#dcb7ab 11px 12px,transparent 12px),repeating-linear-gradient(0deg,#fffdf5 0 23px,#ece2ce 24px,#fffdf5 25px);user-select:text}#vd-book h1{font:700 21px/1.18 Georgia,serif;color:#304238;margin:0 0 12px}#vd-book h2{font-size:13px;text-transform:uppercase;letter-spacing:.065em;color:#3f5749;margin:15px 0 5px;border-bottom:1px solid #cfc4a8}#vd-book p{margin:6px 0 9px;font-size:13px;line-height:1.4}#vd-book a{color:#215f6b;text-decoration:underline;overflow-wrap:anywhere}#vd-book .links{font-size:11px;margin-top:3px}#vd-book .links a{margin-right:8px}#vd-empty{color:#635a49;font-style:italic}#vd-nav{display:flex;align-items:center;justify-content:space-between;gap:6px;border-top:1px solid #b3a084;background:#dfd1b6;padding:8px 10px}#vd-nav button,#vd-cover button{padding:6px 10px;border:1px solid #81765f;border-radius:2px;background:#f9f0db;color:#3f493b}#vd-nav button:disabled{opacity:.4;cursor:default}#vd-counter{font-size:11px;font-weight:600;text-align:center;color:#4e4a3e}#vd-newest{font-size:11px}#vd-book button:focus-visible,#vd-book a:focus-visible{outline:2px solid #245568;outline-offset:2px}#vd-book.vd-collapsed{height:auto}#vd-book.vd-collapsed #vd-page,#vd-book.vd-collapsed #vd-nav,#vd-book.vd-collapsed #vd-tools{display:none}#vd-cover{touch-action:none;cursor:grab}#vd-cover button{padding:3px 7px}#vd-tools{display:flex;align-items:center;gap:5px;background:#f5ebd6;border-top:1px solid #b3a084;padding:5px 8px;flex-wrap:wrap;font:11px var(--font-ui)}#vd-tools button,#vd-tools label{border:1px solid #a28e72;background:#fffaf0;color:#3f493b;padding:4px;cursor:pointer}#vd-import{display:none}#vd-msg{flex:1;min-width:95px;color:#575043}#vd-page{user-select:text}#vd-empty{font-style:italic;color:#635a49}@media(max-width:600px){#vd-book{right:12px;bottom:82px;width:calc(100vw - 24px);height:min(440px,calc(100vh - 146px))}}
   </style>
 </head>
 <body>
@@ -1908,94 +1888,4 @@
       renderAll();
     })();
   </script>
-<aside id="vd-book" aria-labelledby="vd-title">
-  <div class="vd-cover" id="vd-handle">
-    <small>LIBRETA PERSONAL</small>
-    <span>
-      <button type="button" id="vd-toggle" title="Plegar libreta" aria-label="Plegar libreta" aria-expanded="true">−</button>
-      <button type="button" id="vd-config" title="Configurar vínculo" aria-label="Configurar vínculo privado">⚙</button>
-    </span>
-  </div>
-  <div class="vd-sheet" id="vd-sheet">
-    <h2 id="vd-title">Novedades</h2>
-    <p class="vd-kicker">Una página por edición</p>
-    <ul aria-label="Secciones">
-      <li><span aria-hidden="true">01</span> Tecnología</li>
-      <li><span aria-hidden="true">02</span> Correos importantes</li>
-      <li><span aria-hidden="true">03</span> Mensajes SMS</li>
-    </ul>
-    <div class="vd-actions">
-      <a id="vd-read" class="vd-read" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Abrir libreta ↗</a>
-    </div>
-    <p class="vd-status" id="vd-status">Ediciones: 6 a. m. y 12 p. m. ET</p>
-  </div>
-  <form id="vd-settings" hidden>
-    <label for="vd-url">Vincular documento privado (opcional)</label>
-    <input type="url" id="vd-url" autocomplete="off" placeholder="Enlace de Google Docs">
-    <button type="submit">Guardar vínculo local</button>
-    <button type="button" id="vd-forget">Desvincular</button>
-    <p>Se abre directamente en Google. El vínculo se guarda solo en este navegador. No se publican ni se cargan tus correos o SMS en esta página.</p>
-    <p id="vd-msg" role="status"></p>
-  </form>
-</aside>
-<script>
-(() => {
-  const get = name => document.getElementById('vd-' + name);
-  const book=get('book'), sheet=get('sheet'), settings=get('settings'), input=get('url'), read=get('read'), handle=get('handle');
-  const key='VirtualDesk.dailyDoc.v1', locationKey='VirtualDesk.notebookPosition.v2';
-  const driveSearch='https://drive.google.com/drive/search?q=title%3A%22VirtualDesk%20%E2%80%94%20Res%C3%BAmenes%20diarios%22';
-  const valid=id=>typeof id==='string' && /^[A-Za-z0-9_-]{20,160}$/.test(id);
-  let saved='';
-  try {const remembered=localStorage.getItem(key);if(valid(remembered)) saved=remembered;}catch{}
-  function refreshLink() {
-    read.href=saved ? 'https://docs.google.com/document/d/'+saved+'/edit' : driveSearch;
-    get('status').textContent=saved ? 'Vinculada · ediciones 6 a. m. y 12 p. m. ET' : 'Ediciones 6 a. m. y 12 p. m. ET · abre Drive';
-    get('forget').disabled=!saved;
-  }
-  get('toggle').onclick=()=>{
-    sheet.hidden=!sheet.hidden;
-    if(sheet.hidden) settings.hidden=true;
-    get('toggle').textContent=sheet.hidden?'+':'−';
-    get('toggle').setAttribute('aria-expanded',String(!sheet.hidden));
-    get('toggle').setAttribute('aria-label',sheet.hidden?'Desplegar libreta':'Plegar libreta');
-    constrain();
-  };
-  get('config').onclick=()=>{settings.hidden=!settings.hidden;if(!settings.hidden)input.focus();constrain();};
-  input.oninput=()=>input.setCustomValidity('');
-  settings.onsubmit=e=>{
-    e.preventDefault();
-    try {
-      const url=new URL(input.value.trim());
-      if(url.protocol!=='https:'||url.hostname!=='docs.google.com')throw Error('URL no válida');
-      const match=url.pathname.match(/^\/document\/(?:u\/\d+\/)?d\/([A-Za-z0-9_-]{20,160})(?:\/|$)/);
-      if(!match||!valid(match[1]))throw Error('URL no válida');
-      localStorage.setItem(key,match[1]);saved=match[1];input.value='';refreshLink();get('msg').textContent='Vínculo guardado en este navegador.';
-    }catch{input.setCustomValidity('Usa un enlace HTTPS válido de Google Docs o revisa el almacenamiento local.');input.reportValidity();}
-  };
-  get('forget').onclick=()=>{
-    try{localStorage.removeItem(key);saved='';refreshLink();get('msg').textContent='Vínculo local eliminado.';}catch{get('msg').textContent='No se pudo eliminar el vínculo local.';}
-  };
-  /* No se añade ningún identificador de documento a la URL pública ni se usa iframe. */
-  if(location.hash.includes('resumen=')) history.replaceState(null,'',location.pathname+location.search);
-  refreshLink();
-  function place(x,y){
-    const r=book.getBoundingClientRect();
-    book.style.right='auto';book.style.bottom='auto';book.style.left=Math.max(8,Math.min(window.innerWidth-r.width-8,x))+'px';
-    book.style.top=Math.max(48,Math.min(window.innerHeight-r.height-78,y))+'px';
-  }
-  function constrain(){if(book.style.left){const rect=book.getBoundingClientRect();place(rect.left,rect.top);}}
-  try{const p=JSON.parse(localStorage.getItem(locationKey)||'null');if(p&&Number.isFinite(p.x)&&Number.isFinite(p.y))place(p.x,p.y);}catch{}
-  let drag=null;
-  handle.addEventListener('pointerdown',e=>{
-    if(e.target.closest('button'))return;
-    const r=book.getBoundingClientRect(); drag={dx:e.clientX-r.left,dy:e.clientY-r.top};
-    handle.setPointerCapture(e.pointerId);
-  });
-  handle.addEventListener('pointermove',e=>{if(drag)place(e.clientX-drag.dx,e.clientY-drag.dy);});
-  const endDrag=()=>{if(!drag)return;drag=null;const r=book.getBoundingClientRect();try{localStorage.setItem(locationKey,JSON.stringify({x:r.left,y:r.top}));}catch{}};
-  handle.addEventListener('pointerup',endDrag);handle.addEventListener('pointercancel',endDrag);
-  window.addEventListener('resize',constrain);
-})();
-</script>
-</body>
-</html>
+<aside id="vd-book" aria-label="Libreta local de novedades"><header id="vd-cover"><b>LIBRETA DE NOVEDADES</b><span><button type="button" id="vd-newest" title="Primera página">Reciente</button> <button type="button" id="vd-toggle" aria-label="Plegar libreta" aria-expanded="true">−</button></span></header><article id="vd-page" aria-live="polite" tabindex="0"></article><footer id="vd-nav"><button id="vd-prev">‹ Nueva</button><span id="vd-counter"></span><button id="vd-next">Anterior ›</button></footer><div id="vd-tools"><label for="vd-import">Importar JSON</label><input type="file" id="vd-import" accept="application/json,.json"><button id="vd-export">Exportar</button><span id="vd-msg" role="status"></span></div></aside><script>(()=>{'use strict';let pages=[],index=0,selected=null;const $=x=>document.getElementById(x);const page=$('vd-page'),prev=$('vd-prev'),next=$('vd-next'),counter=$('vd-counter'),newest=$('vd-newest');const clean=raw=>(Array.isArray(raw)?raw:[]).filter(x=>x&&typeof x.id==='string'&&typeof x.title==='string'&&Array.isArray(x.sections)).map(x=>({id:x.id,title:x.title,sections:x.sections.filter(s=>s&&typeof s.title==='string'&&Array.isArray(s.items)).map(s=>({title:s.title,items:s.items.filter(i=>i&&typeof i.text==='string').map(i=>({text:i.text,links:(Array.isArray(i.links)?i.links:[]).filter(l=>l&&typeof l.label==='string'&&typeof l.url==='string'&&/^https:\/\//i.test(l.url))}))}))}));const el=(t,v,c)=>{const d=document.createElement(t);if(v)d.textContent=v;if(c)d.className=c;return d};function render(){index=Math.max(0,Math.min(index,pages.length-1));page.replaceChildren();const p=pages[index];selected=p?.id??null;if(p){page.append(el('h1',p.title));for(const s of p.sections){page.append(el('h2',s.title));for(const item of s.items){const para=el('p',item.text);if(item.links.length){const ls=el('div','','links');for(const l of item.links){const a=el('a',l.label);a.href=l.url;a.target='_blank';a.rel='noopener noreferrer';ls.append(a);}para.append(ls);}page.append(para);}}}else{page.append(el('h1','Novedades'));page.append(el('p','La libreta está vacía. Las ediciones se guardan en este equipo.','empty'));}counter.textContent=pages.length?'Página '+(index+1)+' de '+pages.length:'Sin páginas';prev.disabled=index<=0;next.disabled=index>=pages.length-1;newest.disabled=index===0||!pages.length;page.scrollTop=0;}window.setVDNotebookPages=(raw)=>{const old=selected,wasNewest=index===0;pages=clean(raw);index=wasNewest?0:Math.max(0,pages.findIndex(p=>p.id===old));render();};const turn=delta=>{if(index+delta<0||index+delta>=pages.length)return;index+=delta;render();};prev.onclick=()=>turn(-1);next.onclick=()=>turn(1);newest.onclick=()=>{index=0;render();};let touch=null;page.addEventListener('touchstart',e=>{if(e.touches.length===1)touch=[e.touches[0].clientX,e.touches[0].clientY];},{passive:true});page.addEventListener('touchend',e=>{if(!touch||!e.changedTouches.length)return;const t=e.changedTouches[0],dx=t.clientX-touch[0],dy=t.clientY-touch[1];touch=null;if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.5)turn(dx<0?1:-1);},{passive:true});document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select'))return;if(e.key==='ArrowLeft'){e.preventDefault();turn(-1);}if(e.key==='ArrowRight'){e.preventDefault();turn(1);}});render();})();</script><script>(()=>{'use strict';const key='VirtualDesk.notebook.pages.v3',posKey='VirtualDesk.notebookPosition.v2';const book=document.getElementById('vd-book'),handle=document.getElementById('vd-cover'),msg=document.getElementById('vd-msg'),toggle=document.getElementById('vd-toggle'),input=document.getElementById('vd-import');let pages=[];const clean=raw=>(Array.isArray(raw)?raw:[]).filter(x=>x&&typeof x.id==='string'&&typeof x.title==='string'&&Array.isArray(x.sections)).map(x=>({id:x.id,title:x.title,sections:x.sections.filter(s=>s&&typeof s.title==='string'&&Array.isArray(s.items)).map(s=>({title:s.title,items:s.items.filter(i=>i&&typeof i.text==='string').map(i=>({text:i.text,links:(Array.isArray(i.links)?i.links:[]).filter(l=>l&&typeof l.label==='string'&&typeof l.url==='string'&&/^https:\/\//i.test(l.url))}))}))}));try{pages=clean(JSON.parse(localStorage.getItem(key)||'[]'));}catch{}window.setVDNotebookPages(pages);msg.textContent=pages.length?'Guardado en este navegador.':'Solo local · importa tus páginas';function persist(next){try{localStorage.setItem(key,JSON.stringify(next));pages=next;window.setVDNotebookPages(pages);msg.textContent='Guardado en este navegador.';return true;}catch{msg.textContent='No se pudo guardar; almacenamiento lleno o bloqueado.';return false;}}input.onchange=async()=>{const f=input.files?.[0];if(!f)return;try{if(f.size>3000000)throw Error('Archivo demasiado grande');const raw=JSON.parse(await f.text());const incoming=clean(raw.pages??raw);if(!incoming.length)throw Error('Archivo sin páginas válidas');const merged=new Map(pages.map(p=>[p.id,p]));for(const p of incoming)if(!merged.has(p.id))merged.set(p.id,p);const next=[...merged.values()].sort((a,b)=>b.id.localeCompare(a.id));persist(next);}catch(e){msg.textContent='No se pudo importar: '+e.message;}finally{input.value='';}};document.getElementById('vd-export').onclick=()=>{const blob=new Blob([JSON.stringify({version:1,pages},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='libreta-virtualdesk.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};toggle.onclick=()=>{const hidden=book.classList.toggle('vd-collapsed');toggle.textContent=hidden?'+':'−';toggle.setAttribute('aria-expanded',String(!hidden));};function place(x,y){const r=book.getBoundingClientRect();book.style.right='auto';book.style.bottom='auto';book.style.left=Math.max(8,Math.min(innerWidth-r.width-8,x))+'px';book.style.top=Math.max(42,Math.min(innerHeight-r.height-74,y))+'px';}try{const p=JSON.parse(localStorage.getItem(posKey)||'null');if(p&&Number.isFinite(p.x)&&Number.isFinite(p.y))place(p.x,p.y);}catch{}let drag=null;handle.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const r=book.getBoundingClientRect();drag=[e.clientX-r.left,e.clientY-r.top];handle.setPointerCapture(e.pointerId);});handle.addEventListener('pointermove',e=>{if(drag)place(e.clientX-drag[0],e.clientY-drag[1]);});function end(){if(!drag)return;drag=null;const r=book.getBoundingClientRect();try{localStorage.setItem(posKey,JSON.stringify({x:r.left,y:r.top}));}catch{}}handle.addEventListener('pointerup',end);handle.addEventListener('pointercancel',end);window.addEventListener('resize',()=>{if(book.style.left){const r=book.getBoundingClientRect();place(r.left,r.top);}});})();</script></body></html>
