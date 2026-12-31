@@ -933,24 +933,28 @@
         grid-template-columns: repeat(2, 1fr);
       }
     }
-  #vd-book{position:fixed;z-index:9400;right:12px;top:58px;bottom:112px;width:min(560px,calc(100vw - 24px));background:#fffcf3;color:#213448;border-radius:14px;box-shadow:var(--shadow-drag);font:14px/1.45 var(--font-ui);overflow:auto;touch-action:pan-y}
-#vd-book.wide{inset:8px;width:auto;z-index:9600}
-#vd-book:not([hidden]),#vd-reader:not([hidden]){display:flex;flex-direction:column}
-#vd-book header,#vd-reader>div{display:flex;align-items:center;padding:8px 12px;gap:6px;flex-wrap:wrap}
-#vd-book header{background:#17394a;color:white}
-#vd-title{margin-right:auto;font-size:16px}
-#vd-book button,#vd-url{font:inherit;color:#17394a;background:white;padding:6px 9px;border:1px solid #cdd8d8;border-radius:8px;cursor:pointer}
-#vd-book button:hover{background:#dcefee}
-#vd-book a{color:#075c78;text-decoration:underline}
-#vd-setup{padding:20px}
-#vd-setup p{margin:0 0 16px}
-#vd-url{width:100%;display:block;cursor:text;user-select:text;margin:6px 0 12px}
-#vd-setup button{background:#146659;color:white;margin-bottom:16px}
-#vd-reader{flex:1;min-height:280px}
-#vd-reader iframe{flex:1;border:none;width:100%;background:white;touch-action:auto}
-#vd-reader footer,#vd-msg{font-size:12px;padding:6px 14px}
-#vd-msg:empty{display:none}
-@media(max-width:600px){#vd-book{top:8px;bottom:8px;z-index:9600}#vd-book button{font-size:13px}}
+    /* Libreta visible: cubierta mate, sin datos privados en el sitio público. */
+    #vd-book { position:fixed; right:18px; top:64px; z-index:8500; width:min(280px,calc(100vw - 36px)); background:#f6eedc; color:#302b22; border:1px solid #a28e72; border-left:12px solid #46534a; border-radius:3px 10px 10px 3px; box-shadow:0 3px 10px #0003; font:13px/1.45 var(--font-ui); user-select:none; overflow:hidden; }
+    #vd-book .vd-cover { display:flex; justify-content:space-between; align-items:center; padding:11px 14px 8px; background:#e7d9bb; border-bottom:1px solid #b7a587; touch-action:none; cursor:grab; }
+    #vd-book .vd-cover:active { cursor:grabbing; }
+    #vd-book .vd-cover small { font-size:10px; letter-spacing:.12em; font-weight:700; color:#514a3b; }
+    #vd-book .vd-cover button { border:0; background:transparent; font:inherit; font-size:15px; color:#514a3b; cursor:pointer; padding:3px 5px; }
+    #vd-book .vd-sheet { padding:14px 15px 15px; background:repeating-linear-gradient(to bottom,#fffdf5 0,#fffdf5 26px,#e7e0d2 27px,#fffdf5 28px); }
+    #vd-book h2 { font:700 22px/1.1 var(--font-note); margin:0 0 7px; color:#2f3c33; }
+    #vd-book .vd-kicker { font-size:11px; margin-bottom:12px; color:#70654f; }
+    #vd-book ul { list-style:none; padding:0; margin:0 0 14px; }
+    #vd-book li { display:flex; align-items:center; gap:8px; line-height:28px; font-weight:600; }
+    #vd-book li span { color:#526c57; font-size:12px; width:18px; text-align:center; }
+    #vd-book .vd-actions { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+    #vd-book .vd-read { display:inline-flex; text-decoration:none; align-items:center; justify-content:center; font:600 12px var(--font-ui); padding:9px 10px; border:1px solid #415748; color:white; background:#415748; border-radius:3px; cursor:pointer; }
+    #vd-book .vd-read:hover { background:#2f4436; }
+    #vd-book .vd-status { color:#655e4f; font-size:10.5px; margin-top:9px; }
+    #vd-book #vd-settings { padding:12px 14px; font-size:12px; border-top:1px solid #b7a587; background:#eee4d1; }
+    #vd-book #vd-settings[hidden],#vd-book .vd-sheet[hidden] { display:none; }
+    #vd-book #vd-settings input { display:block; width:100%; padding:7px; margin:6px 0; background:#fffdf5; border:1px solid #b7a587; font-size:12px; user-select:text; }
+    #vd-book #vd-settings button { padding:6px; border:1px solid #a28e72; background:#fffdf5; cursor:pointer; }
+    #vd-book #vd-settings p { margin:7px 0; font-size:11px; }
+    @media(max-width:600px){#vd-book { right:12px; top:60px; width:210px; } #vd-book h2 { font-size:19px; } #vd-book .vd-sheet { padding:10px 11px; } #vd-book li { line-height:24px; } }
   </style>
 </head>
 <body>
@@ -986,10 +990,6 @@
     <button class="dock-btn" id="btn-add-photo" title="Agregar Foto Polaroid">
       <span class="icon">📷</span>
       <span>Foto</span>
-    </button>
-    <button class="dock-btn" id="vd-open" aria-controls="vd-book" aria-expanded="false" title="Mi resumen diario">
-      <span class="icon" aria-hidden="true">📋</span>
-      <span>Resúmenes</span>
     </button>
     <div class="dock-divider"></div>
     <button class="dock-btn" id="btn-customize" title="Personalizar fondo y texturas">
@@ -1908,97 +1908,93 @@
       renderAll();
     })();
   </script>
-<aside id="vd-book" hidden aria-labelledby="vd-title">
-  <header><strong id="vd-title">📋 Mi resumen diario</strong>
-    <button id="vd-wide" aria-label="Ampliar libreta" title="Ampliar o reducir">⤢</button>
-    <button id="vd-hide" aria-label="Cerrar libreta" title="Cerrar">✕</button>
-  </header>
-  <form id="vd-setup">
-    <p>Consulta las entradas de la mañana, del mediodía y de días anteriores en un solo documento.</p>
-    <label for="vd-url">Enlace privado de Google Docs</label>
-    <input type="url" id="vd-url" required autocomplete="off" placeholder="https://docs.google.com/document/d/…">
-    <button>Ver en el escritorio</button>
-    <p>Conserva el acceso restringido. No hace falta publicar ni compartir el documento.</p>
-    <a id="vd-search" href="https://drive.google.com/drive/search?q=title%3A%22VirtualDesk%20%E2%80%94%20Res%C3%BAmenes%20diarios%22" rel="noopener noreferrer" target="_blank">Buscar mis resúmenes en Drive ↗</a>
+<aside id="vd-book" aria-labelledby="vd-title">
+  <div class="vd-cover" id="vd-handle">
+    <small>LIBRETA PERSONAL</small>
+    <span>
+      <button type="button" id="vd-toggle" title="Plegar libreta" aria-label="Plegar libreta" aria-expanded="true">−</button>
+      <button type="button" id="vd-config" title="Configurar vínculo" aria-label="Configurar vínculo privado">⚙</button>
+    </span>
+  </div>
+  <div class="vd-sheet" id="vd-sheet">
+    <h2 id="vd-title">Novedades</h2>
+    <p class="vd-kicker">Una página por edición</p>
+    <ul aria-label="Secciones">
+      <li><span aria-hidden="true">01</span> Tecnología</li>
+      <li><span aria-hidden="true">02</span> Correos importantes</li>
+      <li><span aria-hidden="true">03</span> Mensajes SMS</li>
+    </ul>
+    <div class="vd-actions">
+      <a id="vd-read" class="vd-read" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Abrir libreta ↗</a>
+    </div>
+    <p class="vd-status" id="vd-status">Ediciones: 6 a. m. y 12 p. m. ET</p>
+  </div>
+  <form id="vd-settings" hidden>
+    <label for="vd-url">Vincular documento privado (opcional)</label>
+    <input type="url" id="vd-url" autocomplete="off" placeholder="Enlace de Google Docs">
+    <button type="submit">Guardar vínculo local</button>
+    <button type="button" id="vd-forget">Desvincular</button>
+    <p>Se abre directamente en Google. El vínculo se guarda solo en este navegador. No se publican ni se cargan tus correos o SMS en esta página.</p>
+    <p id="vd-msg" role="status"></p>
   </form>
-  <section id="vd-reader" hidden>
-    <div><button id="vd-refresh">Actualizar</button>
-      <button id="vd-save">Recordar aquí</button>
-      <button id="vd-forget">Desvincular</button></div>
-    <iframe title="Entradas de mi resumen diario" referrerpolicy="no-referrer"></iframe>
-    <footer>Si no aparece el resumen, <a id="vd-login" target="_blank" rel="noopener noreferrer">inicia sesión en Google ↗</a> y pulsa Actualizar. Algunos navegadores bloquean la vista integrada.</footer>
-  </section>
-  <small id="vd-msg" role="status"></small>
 </aside>
 <script>
 (() => {
   const get = name => document.getElementById('vd-' + name);
-  const book = get('book'), setup = get('setup'), reader = get('reader');
-  const frame = reader.querySelector('iframe'), input = get('url');
-  const key = 'VirtualDesk.dailyDoc.v1';
-  const valid = id => typeof id === 'string' && /^[A-Za-z0-9_-]{20,160}$/.test(id);
-  let current = '', saved = '';
-  try { saved = localStorage.getItem(key) || ''; } catch {}
-  function show(open) {
-    book.hidden = !open;
-    get('open').setAttribute('aria-expanded', String(open));
-    if (!open) {
-      frame.removeAttribute('src');
-      get('open').focus();
-      return;
-    }
-    reader.hidden = !current;
-    setup.hidden = !!current;
-    if (!current) { input.focus(); return; }
-    const base = 'https://docs.google.com/document/d/' + current;
-    get('login').href = base + '/edit';
-    frame.src = base + '/preview';
-    get('save').hidden = saved === current;
-    get('msg').textContent = saved === current ? 'Vinculado en este navegador.' : 'Recordar aquí guarda solo el identificador en este perfil. Úsalo en equipos personales.';
+  const book=get('book'), sheet=get('sheet'), settings=get('settings'), input=get('url'), read=get('read'), handle=get('handle');
+  const key='VirtualDesk.dailyDoc.v1', locationKey='VirtualDesk.notebookPosition.v2';
+  const driveSearch='https://drive.google.com/drive/search?q=title%3A%22VirtualDesk%20%E2%80%94%20Res%C3%BAmenes%20diarios%22';
+  const valid=id=>typeof id==='string' && /^[A-Za-z0-9_-]{20,160}$/.test(id);
+  let saved='';
+  try {const remembered=localStorage.getItem(key);if(valid(remembered)) saved=remembered;}catch{}
+  function refreshLink() {
+    read.href=saved ? 'https://docs.google.com/document/d/'+saved+'/edit' : driveSearch;
+    get('status').textContent=saved ? 'Vinculada · ediciones 6 a. m. y 12 p. m. ET' : 'Ediciones 6 a. m. y 12 p. m. ET · abre Drive';
+    get('forget').disabled=!saved;
   }
-  get('open').onclick = () => show(book.hidden);
-  get('hide').onclick = () => show(false);
-  get('wide').onclick = () => {
-    const wide = book.classList.toggle('wide');
-    get('wide').setAttribute('aria-label', wide ? 'Reducir libreta' : 'Ampliar libreta');
+  get('toggle').onclick=()=>{
+    sheet.hidden=!sheet.hidden;
+    if(sheet.hidden) settings.hidden=true;
+    get('toggle').textContent=sheet.hidden?'+':'−';
+    get('toggle').setAttribute('aria-expanded',String(!sheet.hidden));
+    get('toggle').setAttribute('aria-label',sheet.hidden?'Desplegar libreta':'Plegar libreta');
+    constrain();
   };
-  get('refresh').onclick = () => show(true);
-  get('save').onclick = () => {
+  get('config').onclick=()=>{settings.hidden=!settings.hidden;if(!settings.hidden)input.focus();constrain();};
+  input.oninput=()=>input.setCustomValidity('');
+  settings.onsubmit=e=>{
+    e.preventDefault();
     try {
-      localStorage.setItem(key, current);
-      saved = current;
-      get('save').hidden = true;
-      get('msg').textContent = 'La libreta se abrirá al volver en este navegador.';
-    } catch { get('msg').textContent = 'No se pudo guardar la preferencia.'; }
+      const url=new URL(input.value.trim());
+      if(url.protocol!=='https:'||url.hostname!=='docs.google.com')throw Error('URL no válida');
+      const match=url.pathname.match(/^\/document\/(?:u\/\d+\/)?d\/([A-Za-z0-9_-]{20,160})(?:\/|$)/);
+      if(!match||!valid(match[1]))throw Error('URL no válida');
+      localStorage.setItem(key,match[1]);saved=match[1];input.value='';refreshLink();get('msg').textContent='Vínculo guardado en este navegador.';
+    }catch{input.setCustomValidity('Usa un enlace HTTPS válido de Google Docs o revisa el almacenamiento local.');input.reportValidity();}
   };
-  get('forget').onclick = () => {
-    try { localStorage.removeItem(key); saved = ''; }
-    catch { get('msg').textContent = 'No se pudo quitar el vínculo local.'; return; }
-    current = '';
-    frame.removeAttribute('src');
-    get('login').removeAttribute('href');
-    get('msg').textContent = 'Vínculo eliminado. El documento sigue en Drive.';
-    show(true);
+  get('forget').onclick=()=>{
+    try{localStorage.removeItem(key);saved='';refreshLink();get('msg').textContent='Vínculo local eliminado.';}catch{get('msg').textContent='No se pudo eliminar el vínculo local.';}
   };
-  input.oninput = () => input.setCustomValidity('');
-  setup.onsubmit = event => {
-    event.preventDefault();
-    const match = input.value.trim().match(/^https:\/\/docs\.google\.com\/document\/(?:u\/\d+\/)?d\/([A-Za-z0-9_-]{20,160})(?:[/?#]|$)/);
-    if (!match) {
-      input.setCustomValidity('Pega el enlace de un documento de Google Docs.');
-      input.reportValidity();
-      return;
-    }
-    current = match[1];
-    input.value = '';
-    show(true);
-  };
-  const link = new URLSearchParams(location.hash.slice(1)).get('resumen');
-  if (valid(link)) {
-    current = link;
-    history.replaceState(null, '', location.pathname + location.search);
-  } else if (valid(saved)) current = saved;
-  if (current) show(true);
+  /* No se añade ningún identificador de documento a la URL pública ni se usa iframe. */
+  if(location.hash.includes('resumen=')) history.replaceState(null,'',location.pathname+location.search);
+  refreshLink();
+  function place(x,y){
+    const r=book.getBoundingClientRect();
+    book.style.right='auto';book.style.left=Math.max(8,Math.min(window.innerWidth-r.width-8,x))+'px';
+    book.style.top=Math.max(48,Math.min(window.innerHeight-r.height-78,y))+'px';
+  }
+  function constrain(){if(book.style.left){const rect=book.getBoundingClientRect();place(rect.left,rect.top);}}
+  try{const p=JSON.parse(localStorage.getItem(locationKey)||'null');if(p&&Number.isFinite(p.x)&&Number.isFinite(p.y))place(p.x,p.y);}catch{}
+  let drag=null;
+  handle.addEventListener('pointerdown',e=>{
+    if(e.target.closest('button'))return;
+    const r=book.getBoundingClientRect(); drag={dx:e.clientX-r.left,dy:e.clientY-r.top};
+    handle.setPointerCapture(e.pointerId);
+  });
+  handle.addEventListener('pointermove',e=>{if(drag)place(e.clientX-drag.dx,e.clientY-drag.dy);});
+  const endDrag=()=>{if(!drag)return;drag=null;const r=book.getBoundingClientRect();try{localStorage.setItem(locationKey,JSON.stringify({x:r.left,y:r.top}));}catch{}};
+  handle.addEventListener('pointerup',endDrag);handle.addEventListener('pointercancel',endDrag);
+  window.addEventListener('resize',constrain);
 })();
 </script>
 </body>
