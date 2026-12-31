@@ -1913,7 +1913,7 @@ function blocks(e){let list=[{key:'title',type:'h1',text:e.title}];e.sections.fo
 function element(part){const node=document.createElement(part.type);node.textContent=part.text;node.dataset.block=part.key;node.dataset.start=String(part.start);node.dataset.end=String(part.end);if(part.type==='a'){node.className='source';node.href=part.url;node.target='_blank';node.rel='noopener noreferrer';}return node;}
 function runhead(e){const n=document.createElement('div');n.className='running';n.textContent=e.title+' · continuación';n.title=e.title;return n;}
 function part(b,start,end){return {...b,start,end,text:b.text.slice(start,end)};}
-function fits(){return measure.scrollHeight<=measure.clientHeight+1;}
+function fits(){return measure.scrollHeight<=measure.clientHeight;}
 function build(e){let result=[],parts=[];measure.replaceChildren();
  function seal(){if(parts.length){result.push(parts);parts=[];}measure.replaceChildren();if(result.length)measure.append(runhead(e));}
  function append(p){const n=element(p);measure.append(n);return n;}
