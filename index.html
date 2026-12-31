@@ -934,7 +934,7 @@
       }
     }
     /* Libreta visible: cubierta mate, sin datos privados en el sitio público. */
-    #vd-book { position:fixed; right:18px; top:64px; z-index:8500; width:min(280px,calc(100vw - 36px)); background:#f6eedc; color:#302b22; border:1px solid #a28e72; border-left:12px solid #46534a; border-radius:3px 10px 10px 3px; box-shadow:0 3px 10px #0003; font:13px/1.45 var(--font-ui); user-select:none; overflow:hidden; }
+    #vd-book { position:fixed; right:18px; bottom:110px; z-index:8500; width:min(280px,calc(100vw - 36px)); background:#f6eedc; color:#302b22; border:1px solid #a28e72; border-left:12px solid #46534a; border-radius:3px 10px 10px 3px; box-shadow:0 3px 10px #0003; font:13px/1.45 var(--font-ui); user-select:none; overflow:hidden; }
     #vd-book .vd-cover { display:flex; justify-content:space-between; align-items:center; padding:11px 14px 8px; background:#e7d9bb; border-bottom:1px solid #b7a587; touch-action:none; cursor:grab; }
     #vd-book .vd-cover:active { cursor:grabbing; }
     #vd-book .vd-cover small { font-size:10px; letter-spacing:.12em; font-weight:700; color:#514a3b; }
@@ -954,7 +954,7 @@
     #vd-book #vd-settings input { display:block; width:100%; padding:7px; margin:6px 0; background:#fffdf5; border:1px solid #b7a587; font-size:12px; user-select:text; }
     #vd-book #vd-settings button { padding:6px; border:1px solid #a28e72; background:#fffdf5; cursor:pointer; }
     #vd-book #vd-settings p { margin:7px 0; font-size:11px; }
-    @media(max-width:600px){#vd-book { right:12px; top:60px; width:210px; } #vd-book h2 { font-size:19px; } #vd-book .vd-sheet { padding:10px 11px; } #vd-book li { line-height:24px; } }
+    @media(max-width:600px){#vd-book { right:12px; bottom:86px; width:210px; } #vd-book h2 { font-size:19px; } #vd-book .vd-sheet { padding:10px 11px; } #vd-book li { line-height:24px; } }
   </style>
 </head>
 <body>
@@ -1980,7 +1980,7 @@
   refreshLink();
   function place(x,y){
     const r=book.getBoundingClientRect();
-    book.style.right='auto';book.style.left=Math.max(8,Math.min(window.innerWidth-r.width-8,x))+'px';
+    book.style.right='auto';book.style.bottom='auto';book.style.left=Math.max(8,Math.min(window.innerWidth-r.width-8,x))+'px';
     book.style.top=Math.max(48,Math.min(window.innerHeight-r.height-78,y))+'px';
   }
   function constrain(){if(book.style.left){const rect=book.getBoundingClientRect();place(rect.left,rect.top);}}
